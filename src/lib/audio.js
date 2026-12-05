@@ -67,9 +67,9 @@ export const audio = {
     try {
       for (let i = 0; i < chunks.length; i++) {
         if (onProgress) onProgress({ part: i + 1, parts: chunks.length })
-        wavs.push(await tts.predict({ text: chunks[i], voiceId }, (p) => {
+        wavs.push(await Promise.race([new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 120000)), tts.predict({ text: chunks[i], voiceId }, (p) => {
           if (onProgress && p && p.total) onProgress({ part: i + 1, parts: chunks.length, model: Math.round((p.loaded / p.total) * 100) })
-        }))
+        })]))
       }
     } catch (e) {
       console.error(e)
